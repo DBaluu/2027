@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090a0d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>PLANNER 27 — LIVE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================
+       1. DESIGN TOKENS — DARK STUDIO
+       ========================================================= */
+    :root {
+      --bg: #090a0d;
+      --bg-sidebar: #111318;
+      --card: #151820;
+      --card-elev: #1a1e28;
+      --card-glass: rgba(17, 19, 24, 0.92);
+      --border: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+
+      --text: #f3f4f6;
+      --text-dim: #9ca3af;
+      --text-muted: #6b7280;
+
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --accent-fg: #090a0d;
+
+      --c-study: #3b82f6;
+      --c-workout: #f97316;
+      --c-sleep: #a855f7;
+      --c-nutrition: #10b981;
+      --c-general: #9ca3af;
+      --c-danger: #ef4444;
+      --c-ok: #10b981;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --sidebar-w: 240px;
+
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Barlow Condensed', 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .display { font-family: var(--font-display); letter-spacing: 0.015em; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+
+    /* =========================================================
+       2. APP SHELL & SIDEBAR
+       ========================================================= */
+    .shell { display: flex; min-height: 100vh; width: 100%; }
+
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      gap: 14px;
+      z-index: 40;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+    }
+
+    .brand-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-mark {
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      padding: 1px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.04em;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    .live-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulseLive 1.8s infinite;
+    }
+
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .clock-box {
+      background: #0d0f14;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .clock-time {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+    }
+
+    .clock-date {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+
+    .nav-btn {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .nav-btn-left { display: flex; align-items: center; gap: 10px; }
+    .nav-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .nav-btn.active {
+      background: var(--card-elev);
+      border-color: var(--border-strong);
+      color: var(--text);
+      box-shadow: var(--highlight);
+    }
+    .nav-btn.active svg { color: var(--accent); }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+    }
+
+    .sidebar-spacer { flex: 1; }
+
+    .side-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .side-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-row { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-dim); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0; }
+    .dot.ok { background: var(--c-ok); box-shadow: 0 0 8px rgba(16,185,129,0.5); }
+    .dot.warn { background: #f59e0b; }
+
+    .kbd-hint {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      padding: 2px 4px;
+    }
+
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-width: 0;
+      padding: 20px 24px 48px;
+      max-width: 1460px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* =========================================================
+       3. GRID & CARDS
+       ========================================================= */
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .col-12 { grid-column: span 12; min-width: 0; }
+    .col-7 { grid-column: span 7; min-width: 0; }
+    .col-6 { grid-column: span 6; min-width: 0; }
+    .col-5 { grid-column: span 5; min-width: 0; }
+    .col-3 { grid-column: span 3; min-width: 0; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--highlight);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .card-title { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+    .card-meta { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-dim); white-space: nowrap; }
+    .pill-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* =========================================================
+       4. CONTROLS
+       ========================================================= */
+    .btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card-elev);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    }
+    .btn:hover { background: #222736; border-color: var(--border-strong); }
+    .btn:active { transform: translateY(0.5px); }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 600;
+    }
+    .btn-accent:hover { background: var(--accent); filter: brightness(1.08); border-color: var(--accent); }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.22); }
+
+    .btn-sm { height: 27px; padding: 0 9px; font-size: 11.5px; }
+    .btn-icon-sm { width: 27px; height: 27px; padding: 0; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #0d0f14;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.14s;
+      min-width: 0;
+    }
+    .textarea { height: 70px; padding: 8px 10px; resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+    .input::placeholder, .textarea::placeholder { color: var(--text-muted); }
+    .select option { background: #151820; color: var(--text); }
+
+    .field-label { display: block; font-size: 11px; font-weight: 500; color: var(--text-muted); margin-bottom: 4px; }
+    .row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+    .row-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .bar-track { width: 100%; height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.25s ease; }
+
+    /* Lists */
+    .list { display: flex; flex-direction: column; gap: 5px; max-height: 190px; overflow-y: auto; }
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.04);
+      min-width: 0;
+    }
+    .list-item:hover { background: rgba(255,255,255,0.045); border-color: var(--border); }
+    .list-main { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+
+    .chk {
+      width: 16px; height: 16px;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-strong);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      color: var(--accent-fg);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .chk.done { background: var(--accent); border-color: var(--accent); }
+
+    .item-text { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .item-text.done { color: var(--text-muted); text-decoration: line-through; }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.06);
+      color: var(--text-dim);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tag-gcal { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .tag-today { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); font-weight: 600; }
+
+    .del-btn {
+      width: 24px; height: 24px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .del-btn:hover { background: rgba(239,68,68,0.16); color: #fca5a5; }
+
+    /* =========================================================
+       5. MA (OVERVIEW) SPECIFICS
+       ========================================================= */
+    .hero-date-big {
+      font-family: var(--font-display);
+      font-size: 54px;
+      font-weight: 700;
+      line-height: 0.92;
+      text-transform: uppercase;
+    }
+
+    .countdown-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: #0d0f14;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .rings-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex: 1;
+    }
+
+    .rings-legend { display: flex; flex-direction: column; gap: 8px; min-width: 140px; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; color: var(--text-dim); }
+    .legend-left { display: flex; align-items: center; gap: 7px; }
+
+    /* Pomodoro */
+    .pomo-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: #0d0f14;
+      border: 1px solid var(--border);
+    }
+    .pomo-ring-wrap { position: relative; width: 82px; height: 82px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .pomo-time { position: absolute; font-family: var(--font-mono); font-size: 16px; font-weight: 600; }
+
+    /* Chips & Ratings */
+    .type-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+    .chip {
+      height: 30px;
+      padding: 0 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #0d0f14;
+      color: var(--text-dim);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.14s;
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
+    .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+
+    .rate-btn {
+      width: 28px; height: 27px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0d0f14;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .rate-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+
+    /* Sleep */
+    .sleep-top { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 16px; align-items: center; }
+    .sleep-gauge { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .sleep-gauge-val { position: absolute; bottom: 6px; text-align: center; }
+
+    /* Nutrition & Water */
+    .meal-checks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .water-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #0d0f14;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .water-glasses { display: flex; gap: 4px; flex-wrap: wrap; }
+    .w-seg {
+      width: 16px; height: 20px;
+      border-radius: 3px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(56, 189, 248, 0.06);
+      transition: background 0.15s;
+    }
+    .w-seg.filled { background: #38bdf8; border-color: #38bdf8; }
+
+    /* =========================================================
+       6. CALENDAR VIEW
+       ========================================================= */
+    .cal-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; text-align: center; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+
+    .cal-cell {
+      min-height: 78px;
+      padding: 7px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #0f1117;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      min-width: 0;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .cal-cell:hover { background: var(--card-elev); border-color: var(--border-strong); }
+    .cal-cell.selected { border-color: var(--accent); background: rgba(255,255,255,0.04); }
+    .cal-cell.is-today { border-color: rgba(16, 185, 129, 0.6); }
+    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
+
+    .cal-day-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .cal-day-num { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+    .cal-ev-pill {
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.06);
+      border-left: 2px solid var(--accent);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-dim);
+    }
+
+    /* =========================================================
+       7. GOALS & SETTINGS
+       ========================================================= */
+    .quarter-col {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .goal-item-card {
+      background: #0f1117;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+    .dropzone {
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .dropzone.over, .dropzone:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+
+    .swatch-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #0d0f14;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .swatch-btn.active { border-color: var(--accent); background: var(--card-elev); }
+
+    .warn-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      font-size: 12px;
+    }
+
+    details.guide {
+      background: #0d0f14;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+    details.guide summary { cursor: pointer; font-weight: 600; color: var(--text); }
+    details.guide ol { margin: 8px 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+
+    /* =========================================================
+       8. MODALS & TOASTS
+       ========================================================= */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toast-wrap { position: fixed; right: 20px; bottom: 20px; z-index: 90; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast {
+      background: var(--card-elev);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      box-shadow: var(--shadow);
+      max-width: 340px;
+    }
+
+    /* =========================================================
+       9. RESPONSIVE
+       ========================================================= */
+    .mobile-bar { display: none; }
+
+    @media (max-width: 1180px) {
+      .col-3 { grid-column: span 6; }
+      .cal-layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 920px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 14px 12px 76px; }
+      .col-7, .col-6, .col-5, .col-3 { grid-column: span 12; }
+      .type-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sleep-top { grid-template-columns: 1fr; }
+      .mobile-bar {
+        position: fixed; left: 0; right: 0; bottom: 0; height: 58px;
+        background: var(--card-glass);
+        backdrop-filter: blur(16px);
+        border-top: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        z-index: 60;
+      }
+      .mob-btn {
+        border: none; background: transparent; color: var(--text-muted);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 3px; font-size: 10.5px; cursor: pointer;
+      }
+      .mob-btn.active { color: var(--accent); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- =========================================================
+         LEFT SIDEBAR (DESKTOP)
+         ========================================================= -->
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand-name">
+          <span class="brand-mark">27</span>
+          <span>PLANNER</span>
+        </div>
+        <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+      </div>
+
+      <!-- Real-Time Digital Clock -->
+      <div class="clock-box">
+        <div class="clock-time" id="live-clock">00:00:00</div>
+        <div class="clock-date" id="live-date-str">—</div>
+      </div>
+
+      <!-- 4 Core Tabs -->
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="overview">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            Ma
+          </span>
+          <span class="kbd">1</span>
+        </button>
+        <button class="nav-btn" data-view="calendar">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Naptár
+          </span>
+          <span class="kbd">2</span>
+        </button>
+        <button class="nav-btn" data-view="goals">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+            2027 Célok
+          </span>
+          <span class="kbd">3</span>
+        </button>
+        <button class="nav-btn" data-view="settings">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Szinkron & Beállítások
+          </span>
+          <span class="kbd">4</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <!-- Google Calendar Status -->
+      <div class="side-box">
+        <div class="side-label">
+          <span>Google Naptár</span>
+          <span class="mono" id="gcal-last-sync">—</span>
+        </div>
+        <div class="status-row">
+          <span class="dot" id="gcal-dot"></span>
+          <span id="gcal-status-text">Nincs csatlakoztatva</span>
+        </div>
+        <button class="btn btn-sm" id="side-gcal-sync" style="width:100%;">Szinkronizálás</button>
+      </div>
+
+      <!-- Cloud Status -->
+      <div class="side-box">
+        <div class="side-label"><span>Felhő / Tárolás</span></div>
+        <div class="status-row">
+          <span class="dot" id="cloud-dot"></span>
+          <span id="cloud-status-text">Lokális mentés</span>
+        </div>
+      </div>
+
+      <div class="kbd-hint">
+        <span><span class="kbd">1-4</span> Fülek</span>
+        <span><span class="kbd">T</span> Ma</span>
+        <span><span class="kbd">N</span> Új</span>
+        <span><span class="kbd">Esc</span> Bezár</span>
+      </div>
+    </aside>
+
+    <!-- =========================================================
+         MAIN CONTENT
+         ========================================================= -->
+    <main class="main">
+      <!-- ==================== VIEW 1: MA ==================== -->
+      <section id="view-overview" class="view active">
+        <div class="grid-12">
+          <!-- HERO LEFT (7 col) -->
+          <article class="card col-7">
+            <div class="row-between" style="flex-wrap:wrap;gap:12px;">
+              <div>
+                <div class="row" style="gap:10px;align-items:baseline;">
+                  <div class="hero-date-big" id="hero-date-big">DEC 31</div>
+                  <span class="tag tag-today" id="hero-today-badge" style="display:none;">MA</span>
+                </div>
+                <div class="mono" style="font-size:12px;color:var(--text-dim);margin-top:4px;" id="hero-date-sub">2026 • CSÜTÖRTÖK</div>
+              </div>
+              <div class="row" style="gap:4px;">
+                <button class="btn btn-sm btn-icon-sm" id="hero-prev" title="Előző nap">◀</button>
+                <button class="btn btn-sm" id="hero-today" title="Ugrás a valódi mai napra (T)">Ma</button>
+                <button class="btn btn-sm btn-icon-sm" id="hero-next" title="Következő nap">▶</button>
+              </div>
+            </div>
+
+            <!-- Dynamic 2027 Countdown / Progress -->
+            <div class="countdown-banner">
+              <span id="year-status-label" style="color:var(--text-dim);">2027-ig:</span>
+              <span id="year-status-value" style="font-weight:600;color:var(--accent);">—</span>
+            </div>
+
+            <!-- Day Events -->
+            <div class="row-between">
+              <span class="card-title" style="font-size:13px;">Napi események</span>
+              <button class="btn btn-sm btn-accent" id="hero-add-ev">+ Esemény</button>
+            </div>
+            <div class="list" id="hero-agenda-list" style="max-height:105px;"></div>
+          </article>
+
+          <!-- HERO RIGHT: 4 CONCENTRIC RINGS (5 col) -->
+          <article class="card col-5">
+            <div class="card-head">
+              <h2 class="card-title">Napi teljesítés</h2>
+              <span class="card-meta" id="rings-date-tag">—</span>
+            </div>
+            <div class="rings-layout">
+              <div style="position:relative;width:136px;height:136px;flex-shrink:0;">
+                <svg viewBox="0 0 120 120" width="136" height="136">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6.5"/>
+                  <circle id="ring-study" cx="60" cy="60" r="52" fill="none" stroke="var(--c-study)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" transform="rotate(-90 60 60)"/>
+                  <circle cx="60" cy="60" r="42" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6.5"/>
+                  <circle id="ring-workout" cx="60" cy="60" r="42" fill="none" stroke="var(--c-workout)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" transform="rotate(-90 60 60)"/>
+                  <circle cx="60" cy="60" r="32" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6.5"/>
+                  <circle id="ring-sleep" cx="60" cy="60" r="32" fill="none" stroke="var(--c-sleep)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="201.06" stroke-dashoffset="201.06" transform="rotate(-90 60 60)"/>
+                  <circle cx="60" cy="60" r="22" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6.5"/>
+                  <circle id="ring-nutrition" cx="60" cy="60" r="22" fill="none" stroke="var(--c-nutrition)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="138.23" stroke-dashoffset="138.23" transform="rotate(-90 60 60)"/>
+                </svg>
+                <div class="display" id="ring-total-pct" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;">0%</div>
+              </div>
+              <div class="rings-legend">
+                <div class="legend-item"><span class="legend-left"><span class="pill-dot" style="background:var(--c-study)"></span>Tanulmányok</span><span class="mono" id="leg-study">0%</span></div>
+                <div class="legend-item"><span class="legend-left"><span class="pill-dot" style="background:var(--c-workout)"></span>Edzés</span><span class="mono" id="leg-workout">0%</span></div>
+                <div class="legend-item"><span class="legend-left"><span class="pill-dot" style="background:var(--c-sleep)"></span>Alvás</span><span class="mono" id="leg-sleep">0%</span></div>
+                <div class="legend-item"><span class="legend-left"><span class="pill-dot" style="background:var(--c-nutrition)"></span>Étkezés</span><span class="mono" id="leg-nutrition">0%</span></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- PILLAR 1: TANULMÁNYOK (6 col) -->
+          <article class="card col-6">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="pill-dot" style="background:var(--c-study)"></span>
+                <h2 class="card-title">Tanulmányok</h2>
+              </div>
+              <span class="card-meta" id="study-meta">0 / 120 perc</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="study-bar" style="width:0%;background:var(--c-study)"></div></div>
+
+            <!-- Pomodoro -->
+            <div class="pomo-box">
+              <div class="pomo-ring-wrap">
+                <svg viewBox="0 0 80 80" width="82" height="82">
+                  <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="5"/>
+                  <circle id="pomo-ring" cx="40" cy="40" r="34" fill="none" stroke="var(--c-study)" stroke-width="5" stroke-linecap="round" stroke-dasharray="213.63" stroke-dashoffset="0" transform="rotate(-90 40 40)"/>
+                </svg>
+                <span class="pomo-time" id="pomo-display">25:00</span>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0;">
+                <div class="row-wrap">
+                  <button class="btn btn-sm" data-pomo-mode="25">25/5</button>
+                  <button class="btn btn-sm" data-pomo-mode="50">50/10</button>
+                  <button class="btn btn-sm btn-accent" id="pomo-toggle">Indítás</button>
+                  <button class="btn btn-sm" id="pomo-reset">Reset</button>
+                </div>
+                <div class="row-wrap">
+                  <button class="btn btn-sm" data-study-adj="-15">-15p</button>
+                  <button class="btn btn-sm" data-study-adj="15">+15p</button>
+                  <button class="btn btn-sm" data-study-adj="30">+30p</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tasks -->
+            <div class="row">
+              <input type="text" id="study-task-text" class="input" placeholder="Tanulási feladat..." />
+              <button class="btn btn-accent" id="study-task-add">+</button>
+            </div>
+            <div class="list" id="study-task-list"></div>
+
+            <!-- 7-day Study Chart -->
+            <div>
+              <div class="field-label">Elmúlt 7 nap (perc)</div>
+              <svg id="study-chart" viewBox="0 0 280 68" width="100%" height="68"></svg>
+            </div>
+          </article>
+
+          <!-- PILLAR 2: EDZÉS (6 col) -->
+          <article class="card col-6">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="pill-dot" style="background:var(--c-workout)"></span>
+                <h2 class="card-title">Edzés</h2>
+              </div>
+              <span class="card-meta" id="workout-meta">0 / 4 a héten · 0 nap sorozat</span>
+            </div>
+
+            <div class="type-grid" id="workout-types"></div>
+
+            <div class="row-between" style="flex-wrap:wrap;gap:10px;">
+              <div class="row">
+                <span class="field-label" style="margin:0;">Időtartam (perc):</span>
+                <button class="btn btn-sm" id="w-sub15">-15p</button>
+                <input type="number" id="w-mins" class="input mono" style="width:72px;height:27px;text-align:center;" min="0" step="5" />
+                <button class="btn btn-sm" id="w-add15">+15p</button>
+              </div>
+              <button class="btn btn-sm" id="w-done-toggle">Teljesítve</button>
+            </div>
+
+            <div>
+              <label class="field-label" for="w-note">Edzés megjegyzés / súly</label>
+              <input type="text" id="w-note" class="input" placeholder="Pl. Fekvenyomás 80kg 4x8..." />
+            </div>
+          </article>
+
+          <!-- PILLAR 3: ALVÁS (6 col) -->
+          <article class="card col-6">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="pill-dot" style="background:var(--c-sleep)"></span>
+                <h2 class="card-title">Alvás</h2>
+              </div>
+              <span class="card-meta" id="sleep-meta">0:00 / 8:00</span>
+            </div>
+
+            <div class="sleep-top">
+              <div class="sleep-gauge">
+                <svg viewBox="0 0 160 90" width="160" height="90">
+                  <path d="M 16 80 A 64 64 0 0 1 144 80" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10" stroke-linecap="round"/>
+                  <path id="sleep-arc" d="M 16 80 A 64 64 0 0 1 144 80" fill="none" stroke="var(--c-sleep)" stroke-width="10" stroke-linecap="round" stroke-dasharray="201.06" stroke-dashoffset="201.06"/>
+                </svg>
+                <div class="sleep-gauge-val">
+                  <div class="display" id="sleep-big" style="font-size:32px;font-weight:700;line-height:1;">0:00</div>
+                  <div class="mono" style="font-size:10.5px;color:var(--text-muted);" id="sleep-goal-lbl">Cél: 8:00</div>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="row">
+                  <div style="flex:1;"><label class="field-label" for="sleep-bed">Lefekvés</label><input type="time" id="sleep-bed" class="input mono" /></div>
+                  <div style="flex:1;"><label class="field-label" for="sleep-wake">Ébredés</label><input type="time" id="sleep-wake" class="input mono" /></div>
+                </div>
+                <div class="row-between" style="flex-wrap:wrap;">
+                  <div class="row" style="gap:4px;">
+                    <button class="btn btn-sm" id="sleep-sub15">-15p</button>
+                    <button class="btn btn-sm" id="sleep-add15">+15p</button>
+                  </div>
+                  <div class="row" style="gap:4px;">
+                    <span class="field-label" style="margin:0;">Minőség:</span>
+                    <div class="row" style="gap:3px;" id="sleep-qual"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="field-label">Elmúlt 7 nap (óra)</div>
+              <svg id="sleep-chart" viewBox="0 0 280 70" width="100%" height="70"></svg>
+            </div>
+          </article>
+
+          <!-- PILLAR 4: ÉTKEZÉS & HIDRATÁLÁS (6 col) -->
+          <article class="card col-6">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="pill-dot" style="background:var(--c-nutrition)"></span>
+                <h2 class="card-title">Étkezés & Hidratálás</h2>
+              </div>
+              <span class="card-meta" id="nut-meta">0 kcal · 0g F · 0/8 pohár</span>
+            </div>
+
+            <div class="meal-checks" id="meal-checks"></div>
+
+            <!-- Calories & Protein -->
+            <div class="grid-12" style="gap:10px;">
+              <div class="col-6">
+                <div class="row-between" style="margin-bottom:4px;"><span style="font-size:12px;">Kalória</span><span class="mono" style="font-size:11.5px;" id="m-kcal">0 / 2500</span></div>
+                <div class="bar-track" style="margin-bottom:8px;"><div class="bar-fill" id="b-kcal" style="width:0%;background:var(--c-nutrition)"></div></div>
+                <div class="row" style="gap:4px;">
+                  <input type="number" id="in-kcal" class="input mono" style="height:27px;font-size:12px;" placeholder="kcal" min="0" />
+                  <button class="btn btn-sm" data-kcal-add="250">+250</button>
+                  <button class="btn btn-sm" data-kcal-add="500">+500</button>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="row-between" style="margin-bottom:4px;"><span style="font-size:12px;">Fehérje</span><span class="mono" style="font-size:11.5px;" id="m-prot">0 / 160g</span></div>
+                <div class="bar-track" style="margin-bottom:8px;"><div class="bar-fill" id="b-prot" style="width:0%;background:var(--c-study)"></div></div>
+                <div class="row" style="gap:4px;">
+                  <input type="number" id="in-prot" class="input mono" style="height:27px;font-size:12px;" placeholder="g" min="0" />
+                  <button class="btn btn-sm" data-prot-add="25">+25g</button>
+                  <button class="btn btn-sm" id="btn-nut-reset" title="Kalória & fehérje nullázása">0</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Water Glasses -->
+            <div class="water-box">
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <span style="font-size:12px;font-weight:500;">Vízfogyasztás: <span class="mono" id="water-meta">0 / 8 pohár</span></span>
+                <div class="water-glasses" id="water-glasses"></div>
+              </div>
+              <div class="row" style="gap:4px;">
+                <button class="btn btn-sm btn-icon-sm" id="water-sub">-</button>
+                <button class="btn btn-sm btn-accent btn-icon-sm" id="water-add">+</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: NAPTÁR ==================== -->
+      <section id="view-calendar" class="view">
+        <div class="cal-layout">
+          <article class="card">
+            <div class="card-head">
+              <h2 class="display" id="cal-month-title" style="margin:0;font-size:28px;font-weight:700;text-transform:uppercase;">DECEMBER 2026</h2>
+              <div class="row" style="gap:5px;">
+                <button class="btn btn-sm" id="cal-prev">◀</button>
+                <button class="btn btn-sm" id="cal-today">Ma</button>
+                <button class="btn btn-sm" id="cal-next">▶</button>
+                <button class="btn btn-sm btn-accent" id="cal-new-ev">+ Esemény</button>
+              </div>
+            </div>
+            <div class="cal-weekdays">
+              <div>H</div><div>K</div><div>Sz</div><div>Cs</div><div>P</div><div>Sz</div><div>V</div>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3 class="card-title mono" id="cal-side-title">—</h3>
+              <button class="btn btn-sm" id="cal-jump-day">Ugrás a Ma nézetre</button>
+            </div>
+            <div class="list" id="cal-side-list" style="max-height:420px;"></div>
+            <button class="btn btn-sm btn-accent" id="cal-side-add" style="width:100%;">+ Esemény erre a napra</button>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: 2027 CÉLOK ==================== -->
+      <section id="view-goals" class="view">
+        <article class="card" style="margin-bottom:16px;">
+          <div class="row-between" style="flex-wrap:wrap;gap:10px;">
+            <div>
+              <h2 class="card-title">2027 Éves célok</h2>
+              <div class="mono" style="font-size:11.5px;color:var(--text-dim);margin-top:2px;" id="goals-total-meta">0% teljesítve · 0 cél</div>
+            </div>
+            <button class="btn btn-accent" id="btn-new-goal">+ Új cél</button>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="goals-total-bar" style="width:0%;"></div></div>
+        </article>
+
+        <div class="grid-12" id="goals-quarters"></div>
+      </section>
+
+      <!-- ==================== VIEW 4: SZINKRON & BEÁLLÍTÁSOK ==================== -->
+      <section id="view-settings" class="view">
+        <div class="grid-12">
+          <!-- Google Calendar OAuth 2.0 -->
+          <article class="card col-12">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="dot" id="set-gcal-dot"></span>
+                <h2 class="card-title">Google Naptár — Élő Kétirányú Szinkron (OAuth 2.0 + API v3)</h2>
+              </div>
+              <span class="card-meta" id="set-gcal-meta">Nincs csatlakoztatva</span>
+            </div>
+
+            <div id="file-proto-warn" class="warn-box" style="display:none;">
+              Az alkalmazás jelenleg <strong>file://</strong> protokollról fut. A Google OAuth 2.0 bejelentkezéshez <strong>https://</strong> vagy <strong>http://localhost</strong> cím szükséges.
+            </div>
+
+            <div class="row" style="flex-wrap:wrap;align-items:flex-end;">
+              <div style="flex:1 1 280px;">
+                <label class="field-label" for="gcal-client-id">Google Cloud OAuth 2.0 Client ID</label>
+                <input type="text" id="gcal-client-id" class="input mono" placeholder="123456789-xxxx.apps.googleusercontent.com" />
+              </div>
+              <div style="flex:1 1 240px;">
+                <label class="field-label">Origin URL (Authorized JavaScript origin)</label>
+                <div class="row">
+                  <input type="text" id="origin-display" class="input mono" readonly />
+                  <button class="btn" id="btn-copy-origin">Másolás</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="row-wrap">
+              <button class="btn btn-accent" id="btn-gcal-connect">Csatlakozás Google fiókhoz</button>
+              <button class="btn" id="btn-gcal-sync-now">Azonnali szinkron</button>
+              <button class="btn btn-danger" id="btn-gcal-disconnect" style="display:none;">Kijelentkezés</button>
+              <label class="row" style="margin-left:auto;cursor:pointer;font-size:12.5px;">
+                <input type="checkbox" id="gcal-auto-sync" />
+                <span>Automatikus 5 perces háttérszinkron</span>
+              </label>
+            </div>
+
+            <div id="gcal-calendars-wrap" style="display:none;">
+              <div class="field-label">Szinkronizálandó Google naptárak (cél-naptár: első kijelölt)</div>
+              <div class="row-wrap" id="gcal-calendars-list"></div>
+            </div>
+
+            <details class="guide">
+              <summary>Google Cloud OAuth Client ID létrehozása (lépésről lépésre)</summary>
+              <ol>
+                <li>Nyisd meg a Google Cloud Console-t, hozz létre egy projektet, és engedélyezd a <strong>Google Calendar API</strong>-t.</li>
+                <li>Az <em>OAuth consent screen</em> menüben válaszd az <strong>External</strong> opciót, majd add hozzá a saját Gmail címedet <strong>Test user</strong>-ként.</li>
+                <li>A <em>Credentials → Create Credentials → OAuth client ID (Web application)</em> résznél add meg a fenti <strong>Origin URL</strong>-t, majd másold be ide a kapott Client ID-t.</li>
+              </ol>
+            </details>
+          </article>
+
+          <!-- ICS Import / Export -->
+          <article class="card col-6">
+            <h2 class="card-title">.ics (iCalendar) Import & Export</h2>
+            <div class="dropzone" id="ics-dropzone">
+              Húzd ide a .ics fájlt vagy kattints a betallózáshoz
+              <input type="file" id="ics-file" accept=".ics,text/calendar" style="display:none;" />
+            </div>
+            <button class="btn" id="btn-ics-export" style="width:100%;">Összes esemény exportálása (.ics)</button>
+          </article>
+
+          <!-- Daily Goals -->
+          <article class="card col-6">
+            <h2 class="card-title">Napi célértékek</h2>
+            <div class="settings-grid">
+              <div><label class="field-label" for="s-study">Tanulás (perc)</label><input type="number" id="s-study" class="input mono" min="15" step="15" /></div>
+              <div><label class="field-label" for="s-workout">Heti edzés (nap)</label><input type="number" id="s-workout" class="input mono" min="1" max="7" /></div>
+              <div><label class="field-label" for="s-sleep">Alvás (óra)</label><input type="number" id="s-sleep" class="input mono" min="4" max="14" step="0.5" /></div>
+              <div><label class="field-label" for="s-kcal">Kalória (kcal)</label><input type="number" id="s-kcal" class="input mono" min="800" step="50" /></div>
+              <div><label class="field-label" for="s-prot">Fehérje (g)</label><input type="number" id="s-prot" class="input mono" min="20" step="5" /></div>
+              <div><label class="field-label" for="s-water">Víz (pohár)</label><input type="number" id="s-water" class="input mono" min="1" max="20" /></div>
+            </div>
+          </article>
+
+          <!-- Themes -->
+          <article class="card col-6">
+            <h2 class="card-title">Színséma</h2>
+            <div class="row-wrap" id="theme-swatches"></div>
+          </article>
+
+          <!-- Backup & Reset -->
+          <article class="card col-6">
+            <h2 class="card-title">Biztonsági mentés & Adatkezelés</h2>
+            <div class="row-wrap">
+              <button class="btn" id="btn-json-export">JSON mentés</button>
+              <button class="btn" id="btn-json-import">JSON visszaállítás</button>
+              <input type="file" id="json-file" accept=".json" style="display:none;" />
+              <button class="btn btn-danger" id="btn-reset-open">Összes adat törlése</button>
+            </div>
+            <div class="mono" style="font-size:11.5px;color:var(--text-muted);" id="cloud-detail-info">Állapot: Lokális mentés</div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="mobile-bar">
+    <button class="mob-btn active" data-view="overview">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Ma
+    </button>
+    <button class="mob-btn" data-view="calendar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Naptár
+    </button>
+    <button class="mob-btn" data-view="goals">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+      Célok
+    </button>
+    <button class="mob-btn" data-view="settings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Beáll.
+    </button>
+  </nav>
+
+  <!-- EVENT MODAL -->
+  <div class="modal-bg" id="ev-modal">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3 class="card-title" id="ev-modal-title">Új esemény</h3>
+        <button class="del-btn" data-close-modal="ev-modal">×</button>
+      </div>
+      <input type="hidden" id="ev-edit-id" />
+      <div><label class="field-label" for="ev-title">Cím</label><input type="text" id="ev-title" class="input" placeholder="Esemény neve" /></div>
+      <div class="row">
+        <div style="flex:1;"><label class="field-label" for="ev-date">Dátum</label><input type="date" id="ev-date" class="input mono" /></div>
+        <div style="flex:1;"><label class="field-label" for="ev-cat">Pillér / Kategória</label>
+          <select id="ev-cat" class="select">
+            <option value="study">Tanulmányok</option>
+            <option value="workout">Edzés</option>
+            <option value="sleep">Alvás</option>
+            <option value="nutrition">Étkezés</option>
+            <option value="general">Általános / GCal</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div style="flex:1;"><label class="field-label" for="ev-start">Kezdés</label><input type="time" id="ev-start" class="input mono" /></div>
+        <div style="flex:1;"><label class="field-label" for="ev-end">Befejezés</label><input type="time" id="ev-end" class="input mono" /></div>
+      </div>
+      <div><label class="field-label" for="ev-desc">Leírás</label><textarea id="ev-desc" class="textarea" placeholder="Opcionális..."></textarea></div>
+      <div class="row-between">
+        <button class="btn" data-close-modal="ev-modal">Mégse</button>
+        <button class="btn btn-accent" id="ev-save">Mentés</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOAL MODAL -->
+  <div class="modal-bg" id="goal-modal">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3 class="card-title">Új 2027 cél</h3>
+        <button class="del-btn" data-close-modal="goal-modal">×</button>
+      </div>
+      <div><label class="field-label" for="g-title">Cél neve</label><input type="text" id="g-title" class="input" placeholder="Cél megnevezése" /></div>
+      <div class="row">
+        <div style="flex:1;"><label class="field-label" for="g-cat">Pillér</label>
+          <select id="g-cat" class="select">
+            <option value="study">Tanulmányok</option>
+            <option value="workout">Edzés</option>
+            <option value="sleep">Alvás</option>
+            <option value="nutrition">Étkezés</option>
+          </select>
+        </div>
+        <div style="flex:1;"><label class="field-label" for="g-quarter">Negyedév</label>
+          <select id="g-quarter" class="select">
+            <option value="Q1">Q1 (Jan–Már)</option>
+            <option value="Q2">Q2 (Ápr–Jún)</option>
+            <option value="Q3">Q3 (Júl–Sze)</option>
+            <option value="Q4">Q4 (Okt–Dec)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-between">
+        <button class="btn" data-close-modal="goal-modal">Mégse</button>
+        <button class="btn btn-accent" id="g-save">Létrehozás</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRM MODAL -->
+  <div class="modal-bg" id="reset-modal">
+    <div class="modal-card">
+      <h3 class="card-title">Összes adat törlése (Üres lap)</h3>
+      <div style="font-size:12.5px;color:var(--text-dim);">Minden napi adat, esemény és cél törlődik. Megerősítéshez írd be: <strong class="mono">TÖRLÉS</strong></div>
+      <input type="text" id="reset-confirm-input" class="input mono" placeholder="TÖRLÉS" />
+      <div class="row-between">
+        <button class="btn" data-close-modal="reset-modal">Mégse</button>
+        <button class="btn btn-danger" id="btn-reset-exec">Végleges törlés</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================
+    // 0. DYNAMIC PWA MANIFEST (BLOB URL)
+    // =========================================================
+    try {
+      const manifest = {
+        name: "PLANNER 27 — LIVE",
+        short_name: "PLANNER 27",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#090a0d",
+        theme_color: "#090a0d"
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    } catch { /* ignore */ }
+
+    // =========================================================
+    // 1. CONSTANTS & LOCAL TIME HELPERS (NEVER USE toISOString!)
+    // =========================================================
+    const LOCAL_KEY = 'planner_live_v5_1';
+    const MONTHS_FULL = ['Január','Február','Március','Április','Május','Június','Július','Augusztus','Szeptember','Október','November','December'];
+    const MONTHS_SHORT = ['JAN','FEB','MÁR','ÁPR','MÁJ','JÚN','JÚL','AUG','SZE','OKT','NOV','DEC'];
+    const DAYS_FULL = ['Vasárnap','Hétfő','Kedd','Szerda','Csütörtök','Péntek','Szombat'];
+    const DAYS_SHORT = ['V','H','K','Sz','Cs','P','Sz'];
+    const WORKOUT_TYPES = ['Push','Pull','Legs','Felsőtest','Kardió','Pihenőnap'];
+    const MEALS = ['Reggeli','Ebéd','Vacsora','Kiegészítő'];
+
+    const CATS = {
+      study: { label: 'Tanulmányok', color: '#3b82f6' },
+      workout: { label: 'Edzés', color: '#f97316' },
+      sleep: { label: 'Alvás', color: '#a855f7' },
+      nutrition: { label: 'Étkezés', color: '#10b981' },
+      general: { label: 'Általános', color: '#9ca3af' }
+    };
+
+    const THEMES = [
+      { id: 'volcanic', name: 'Volcanic Orange', hex: '#f97316', fg: '#090a0d' },
+      { id: 'cobalt', name: 'Cobalt Pro', hex: '#3b82f6', fg: '#ffffff' },
+      { id: 'emerald', name: 'Emerald Studio', hex: '#10b981', fg: '#090a0d' },
+      { id: 'crimson', name: 'Crimson Red', hex: '#ef4444', fg: '#ffffff' },
+      { id: 'titanium', name: 'Titanium Monochrome', hex: '#e4e4e7', fg: '#090a0d' }
+    ];
+
+    function fmtLocalDate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function parseLocalDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getRealTodayStr() {
+      return fmtLocalDate(new Date());
+    }
+
+    function dayOfYear(d) {
+      const start = new Date(d.getFullYear(), 0, 0);
+      return Math.floor((d - start) / 86400000);
+    }
+
+    function isLeapYear(y) {
+      return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+    }
+
+    function fmtHM(mins) {
+      return `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function toast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    // =========================================================
+    // 2. STATE (100% EMPTY START, REAL-TIME DATE)
+    // =========================================================
+    function createEmptyState() {
+      const now = new Date();
+      return {
+        theme: 'volcanic',
+        settings: {
+          studyMins: 120,
+          weeklyWorkouts: 4,
+          sleepHours: 8,
+          kcal: 2500,
+          protein: 160,
+          waterGlasses: 8
+        },
+        gcal: {
+          clientId: '',
+          autoSync: true,
+          selectedCalendars: ['primary']
+        },
+        days: {},
+        events: [],
+        goals: []
+      };
+    }
+
+    let state = createEmptyState();
+    let realTodayStr = getRealTodayStr();
+    let selectedDate = realTodayStr;
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let currentView = 'overview';
+
+    // Cloud & Google refs
+    let db = null, cloudDocRef = null, cloudReady = false, suppressSnapshot = false, saveTimer = null;
+    let gcalToken = null, gcalTokenExp = 0, gcalCalendars = [], gcalAutoTimer = null;
+
+    function getDay(ds) {
+      if (!state.days[ds]) {
+        state.days[ds] = {
+          studyMins: 0,
+          tasks: [],
+          workoutType: '',
+          workoutMins: 0,
+          workoutDone: false,
+          workoutNote: '',
+          sleepMins: 0,
+          bedtime: '',
+          wakeup: '',
+          sleepQuality: 0,
+          mealChecks: [false, false, false, false],
+          kcal: 0,
+          protein: 0,
+          waterGlasses: 0
+        };
+      }
+      return state.days[ds];
+    }
+
+    function applyTheme(id) {
+      const t = THEMES.find(x => x.id === id) || THEMES[0];
+      state.theme = t.id;
+      document.documentElement.style.setProperty('--accent', t.hex);
+      document.documentElement.style.setProperty('--accent-fg', t.fg);
+      document.documentElement.style.setProperty('--accent-soft', t.hex + '24');
+    }
+
+    // =========================================================
+    // 3. REAL-TIME CLOCK & AUTOMATIC MIDNIGHT ROLLOVER
+    // =========================================================
+    function tickClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('live-clock').textContent = `${hh}:${mm}:${ss}`;
+      document.getElementById('live-date-str').textContent = `${now.getFullYear()}. ${MONTHS_SHORT[now.getMonth()]} ${now.getDate()}. (${DAYS_SHORT[now.getDay()]})`;
+
+      // Midnight Rollover Check
+      const newToday = fmtLocalDate(now);
+      if (newToday !== realTodayStr) {
+        const wasOnToday = (selectedDate === realTodayStr);
+        realTodayStr = newToday;
+        if (wasOnToday) {
+          selectedDate = realTodayStr;
+          calYear = now.getFullYear();
+          calMonth = now.getMonth();
+        }
+        renderAll();
+        toast(`Új nap indult: ${realTodayStr}`);
+      }
+
+      // Dynamic 2027 Status / Countdown
+      const lbl = document.getElementById('year-status-label');
+      const val = document.getElementById('year-status-value');
+      const target2027 = new Date(2027, 0, 1, 0, 0, 0);
+      const y = now.getFullYear();
+      if (y < 2027) {
+        const diffSec = Math.max(0, Math.floor((target2027 - now) / 1000));
+        const d = Math.floor(diffSec / 86400);
+        const h = Math.floor((diffSec % 86400) / 3600);
+        const m = Math.floor((diffSec % 3600) / 60);
+        const s = diffSec % 60;
+        lbl.textContent = '2027-ig hátralévő idő:';
+        val.textContent = d > 0
+          ? `${d} nap ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`
+          : `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      } else if (y === 2027) {
+        const doy = dayOfYear(now);
+        const pct = ((doy / 365) * 100).toFixed(1);
+        lbl.textContent = '2027 haladás:';
+        val.textContent = `${doy} / 365 nap • ${pct}%`;
+      } else {
+        const totalDays = isLeapYear(y) ? 366 : 365;
+        const doy = dayOfYear(now);
+        lbl.textContent = `${y} haladás:`;
+        val.textContent = `${doy} / ${totalDays} nap • ${((doy / totalDays) * 100).toFixed(1)}%`;
+      }
+    }
+
+    // =========================================================
+    // 4. PERSISTENCE (FIREBASE FIRESTORE + LOCALSTORAGE)
+    // =========================================================
+    function mergeState(parsed) {
+      const base = createEmptyState();
+      state = {
+        ...base,
+        ...parsed,
+        settings: { ...base.settings, ...(parsed.settings || {}) },
+        gcal: { ...base.gcal, ...(parsed.gcal || {}) },
+        days: parsed.days || {},
+        events: Array.isArray(parsed.events) ? parsed.events : [],
+        goals: Array.isArray(parsed.goals) ? parsed.goals : []
+      };
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (raw) mergeState(JSON.parse(raw));
+      } catch { /* ignore */ }
+    }
+
+    function persist() {
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch { /* ignore */ }
+      if (cloudReady && cloudDocRef) {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(async () => {
+          try {
+            suppressSnapshot = true;
+            await setDoc(cloudDocRef, { payload: JSON.stringify(state), updatedAt: Date.now() });
+          } catch (err) {
+            console.error('Cloud save error:', err);
+          } finally {
+            setTimeout(() => { suppressSnapshot = false; }, 400);
+          }
+        }, 350);
+      }
+    }
+
+    async function initCloud() {
+      const dot = document.getElementById('cloud-dot');
+      const txt = document.getElementById('cloud-status-text');
+      const detail = document.getElementById('cloud-detail-info');
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          dot.className = 'dot warn';
+          txt.textContent = 'Lokális (PC)';
+          detail.textContent = 'Állapot: Helyi tárolás aktív (PWA / standalone)';
+          return;
+        }
+        const config = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'planner-2027-live';
+        const app = initializeApp(config);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        const user = auth.currentUser;
+        if (!user) return;
+
+        cloudDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'planner2027', 'state_live_v5_1');
+        cloudReady = true;
+        dot.className = 'dot ok';
+        txt.textContent = 'Felhő aktív';
+        detail.textContent = `Állapot: Valós idejű felhőszinkron aktív (${user.uid.slice(0, 8)}…)`;
+
+        onSnapshot(cloudDocRef, (snap) => {
+          if (suppressSnapshot) return;
+          if (snap.exists() && snap.data().payload) {
+            try {
+              mergeState(JSON.parse(snap.data().payload));
+              applyTheme(state.theme);
+              renderAll();
+            } catch { /* ignore */ }
+          }
+        }, () => {
+          dot.className = 'dot warn';
+          txt.textContent = 'Lokális mentés';
+        });
+      } catch {
+        dot.className = 'dot warn';
+        txt.textContent = 'Lokális mentés';
+      }
+    }
+
+    // =========================================================
+    // 5. GOOGLE CALENDAR API v3 + OAUTH 2.0 (MULTI-YEAR LIVE)
+    // =========================================================
+    function loadGsiScript() {
+      return new Promise((resolve, reject) => {
+        if (window.google?.accounts?.oauth2) return resolve();
+        const s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true; s.defer = true;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('GSI betöltési hiba'));
+        document.head.appendChild(s);
+      });
+    }
+
+    function updateGcalUi() {
+      const ok = Boolean(gcalToken && Date.now() < gcalTokenExp);
+      document.getElementById('gcal-dot').className = ok ? 'dot ok' : 'dot';
+      document.getElementById('set-gcal-dot').className = ok ? 'dot ok' : 'dot';
+      document.getElementById('gcal-status-text').textContent = ok ? 'Csatlakoztatva' : 'Nincs csatlakoztatva';
+      document.getElementById('set-gcal-meta').textContent = ok ? 'Aktív OAuth 2.0 kapcsolat' : 'Nincs csatlakoztatva';
+      document.getElementById('btn-gcal-disconnect').style.display = ok ? 'inline-flex' : 'none';
+    }
+
+    async function connectGoogle() {
+      if (window.location.protocol === 'file:') {
+        toast('Google OAuth-hoz https:// vagy http://localhost szükséges.');
+        return;
+      }
+      const clientId = state.gcal.clientId.trim();
+      if (!clientId) {
+        toast('Add meg a Google Cloud OAuth Client ID-t.');
+        setView('settings');
+        return;
+      }
+      try {
+        await loadGsiScript();
+        const client = window.google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: 'https://www.googleapis.com/auth/calendar',
+          callback: async (resp) => {
+            if (resp.error) { toast('Hitelesítési hiba: ' + resp.error); return; }
+            gcalToken = resp.access_token;
+            gcalTokenExp = Date.now() + ((resp.expires_in || 3500) * 1000);
+            updateGcalUi();
+            toast('Google fiók csatlakoztatva.');
+            await fetchCalendarList();
+            await syncFromGoogle();
+            setupAutoSync();
+          }
+        });
+        client.requestAccessToken();
+      } catch {
+        toast('Google bejelentkezés betöltése sikertelen.');
+      }
+    }
+
+    function disconnectGoogle() {
+      if (gcalToken && window.google?.accounts?.oauth2) {
+        try { window.google.accounts.oauth2.revoke(gcalToken); } catch { /* ignore */ }
+      }
+      gcalToken = null; gcalTokenExp = 0; gcalCalendars = [];
+      clearInterval(gcalAutoTimer);
+      document.getElementById('gcal-calendars-wrap').style.display = 'none';
+      updateGcalUi();
+      toast('Google fiók leválasztva.');
+    }
+
+    async function gcalFetch(url, opts = {}) {
+      if (!gcalToken || Date.now() >= gcalTokenExp) throw new Error('Lejárt token');
+      const res = await fetch(url, {
+        ...opts,
+        headers: { Authorization: `Bearer ${gcalToken}`, 'Content-Type': 'application/json', ...(opts.headers || {}) }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.status === 204 ? null : res.json();
+    }
+
+    async function fetchCalendarList() {
+      try {
+        const data = await gcalFetch('https://www.googleapis.com/calendar/v3/users/me/calendarList');
+        gcalCalendars = data.items || [];
+        const wrap = document.getElementById('gcal-calendars-wrap');
+        const list = document.getElementById('gcal-calendars-list');
+        if (!gcalCalendars.length) { wrap.style.display = 'none'; return; }
+        wrap.style.display = 'block';
+        list.innerHTML = gcalCalendars.map(c => {
+          const checked = state.gcal.selectedCalendars.includes(c.id) || (c.primary && state.gcal.selectedCalendars.includes('primary'));
+          return `<label class="btn btn-sm" style="cursor:pointer;"><input type="checkbox" data-gcal-id="${escapeHtml(c.id)}" ${checked ? 'checked' : ''} /><span>${escapeHtml(c.summary)}</span></label>`;
+        }).join('');
+      } catch { /* ignore */ }
+    }
+
+    function inferCategory(text) {
+      const s = (text || '').toLowerCase();
+      if (/(edz|gym|fut|kardió|push|pull|legs|sport|workout)/.test(s)) return 'workout';
+      if (/(tanul|vizsga|zh|előadás|szeminárium|óra|egyetem)/.test(s)) return 'study';
+      if (/(ebéd|reggeli|vacsora|étkez|kaja|főz)/.test(s)) return 'nutrition';
+      if (/(alv|pihen|sleep)/.test(s)) return 'sleep';
+      return 'general';
+    }
+
+    async function syncFromGoogle() {
+      if (!gcalToken || Date.now() >= gcalTokenExp) { toast('Előbb csatlakozz a Google fiókhoz.'); return; }
+      try {
+        const now = new Date();
+        const minD = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const maxYear = Math.max(2027, calYear, parseLocalDate(selectedDate).getFullYear());
+        const timeMin = `${fmtLocalDate(minD)}T00:00:00Z`;
+        const timeMax = `${maxYear}-12-31T23:59:59Z`;
+
+        const calIds = state.gcal.selectedCalendars.length ? state.gcal.selectedCalendars : ['primary'];
+        const remoteEvents = [];
+        for (const cid of calIds) {
+          const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(cid)}/events?singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}&maxResults=2500`;
+          const data = await gcalFetch(url);
+          (data.items || []).forEach(it => {
+            const startRaw = it.start?.dateTime || it.start?.date;
+            if (!startRaw) return;
+            const date = startRaw.slice(0, 10);
+            const start = it.start?.dateTime ? it.start.dateTime.slice(11, 16) : '';
+            const end = it.end?.dateTime ? it.end.dateTime.slice(11, 16) : '';
+            remoteEvents.push({
+              id: 'gcal_' + it.id,
+              gcalId: it.id,
+              calendarId: cid,
+              title: it.summary || '(Névtelen)',
+              date, start, end,
+              category: inferCategory((it.summary || '') + ' ' + (it.description || '')),
+              desc: it.description || '',
+              source: 'gcal'
+            });
+          });
+        }
+        const localOnly = state.events.filter(e => e.source !== 'gcal');
+        state.events = [...localOnly, ...remoteEvents];
+        const ts = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+        document.getElementById('gcal-last-sync').textContent = ts;
+        persist(); renderAll();
+        toast(`Szinkron kész (${ts}): ${remoteEvents.length} esemény.`);
+      } catch (e) {
+        toast('Szinkron hiba: ' + e.message);
+      }
+    }
+
+    async function pushEventToGoogle(ev, isEdit = false) {
+      if (!gcalToken || Date.now() >= gcalTokenExp) return;
+      const targetCal = ev.calendarId || state.gcal.selectedCalendars[0] || 'primary';
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const body = {
+        summary: ev.title,
+        description: ev.desc || '',
+        start: ev.start ? { dateTime: `${ev.date}T${ev.start}:00`, timeZone: tz } : { date: ev.date },
+        end: ev.end ? { dateTime: `${ev.date}T${ev.end}:00`, timeZone: tz } : (ev.start ? { dateTime: `${ev.date}T${ev.start}:00`, timeZone: tz } : { date: ev.date })
+      };
+      try {
+        if (isEdit && ev.gcalId) {
+          await gcalFetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(targetCal)}/events/${encodeURIComponent(ev.gcalId)}`, { method: 'PATCH', body: JSON.stringify(body) });
+        } else {
+          const created = await gcalFetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(targetCal)}/events`, { method: 'POST', body: JSON.stringify(body) });
+          if (created?.id) { ev.gcalId = created.id; ev.calendarId = targetCal; ev.source = 'gcal'; }
+        }
+      } catch { toast('Helyben mentve (Google feltöltés sikertelen).'); }
+    }
+
+    async function deleteEventFromGoogle(ev) {
+      if (!gcalToken || Date.now() >= gcalTokenExp || !ev.gcalId) return;
+      try {
+        await gcalFetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(ev.calendarId || 'primary')}/events/${encodeURIComponent(ev.gcalId)}`, { method: 'DELETE' });
+      } catch { /* ignore */ }
+    }
+
+    function setupAutoSync() {
+      clearInterval(gcalAutoTimer);
+      if (state.gcal.autoSync && gcalToken) {
+        gcalAutoTimer = setInterval(() => { if (gcalToken && Date.now() < gcalTokenExp) syncFromGoogle(); }, 5 * 60 * 1000);
+      }
+    }
+
+    // =========================================================
+    // 6. POMODORO TIMER
+    // =========================================================
+    let pomoMode = 25, pomoTotal = 1500, pomoLeft = 1500, pomoInt = null;
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.45);
+      } catch { /* ignore */ }
+    }
+
+    function renderPomodoro() {
+      document.getElementById('pomo-display').textContent = `${String(Math.floor(pomoLeft / 60)).padStart(2,'0')}:${String(pomoLeft % 60).padStart(2,'0')}`;
+      document.getElementById('pomo-toggle').textContent = pomoInt ? 'Szünet' : 'Indítás';
+      document.getElementById('pomo-ring').setAttribute('stroke-dashoffset', String(213.63 * (1 - (pomoLeft / pomoTotal))));
+      document.querySelectorAll('[data-pomo-mode]').forEach(b => {
+        b.style.borderColor = Number(b.dataset.pomoMode) === pomoMode ? 'var(--accent)' : '';
+      });
+    }
+
+    function setPomoMode(mins) {
+      clearInterval(pomoInt); pomoInt = null;
+      pomoMode = mins; pomoTotal = mins * 60; pomoLeft = pomoTotal;
+      renderPomodoro();
+    }
+
+    function togglePomo() {
+      if (pomoInt) { clearInterval(pomoInt); pomoInt = null; }
+      else {
+        pomoInt = setInterval(() => {
+          if (pomoLeft > 0) { pomoLeft--; renderPomodoro(); }
+          else {
+            clearInterval(pomoInt); pomoInt = null; playBeep();
+            getDay(selectedDate).studyMins += pomoMode;
+            pomoLeft = pomoTotal;
+            persist(); renderOverview();
+            toast(`Pomodoro kész! +${pomoMode} perc hozzáadva.`);
+          }
+        }, 1000);
+      }
+      renderPomodoro();
+    }
+
+    // =========================================================
+    // 7. RENDER FUNCTIONS
+    // =========================================================
+    function setView(v) {
+      currentView = v;
+      document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === `view-${v}`));
+      document.querySelectorAll('.nav-btn, .mob-btn').forEach(el => el.classList.toggle('active', el.dataset.view === v));
+      renderAll();
+    }
+
+    function renderAll() {
+      if (currentView === 'overview') renderOverview();
+      if (currentView === 'calendar') renderCalendar();
+      if (currentView === 'goals') renderGoals();
+      if (currentView === 'settings') renderSettings();
+    }
+
+    function calcWeeklyWorkoutsAndStreak(ds) {
+      const cur = parseLocalDate(ds);
+      const dow = (cur.getDay() + 6) % 7;
+      const mon = new Date(cur); mon.setDate(cur.getDate() - dow);
+      let weekCount = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(mon); d.setDate(mon.getDate() + i);
+        const dd = state.days[fmtLocalDate(d)];
+        if (dd && (dd.workoutDone || (dd.workoutMins > 0 && dd.workoutType !== 'Pihenőnap'))) weekCount++;
+      }
+      let streak = 0;
+      const probe = new Date(cur);
+      for (let i = 0; i < 365; i++) {
+        const dd = state.days[fmtLocalDate(probe)];
+        if (dd && (dd.workoutDone || (dd.workoutMins > 0 && dd.workoutType !== 'Pihenőnap'))) {
+          streak++; probe.setDate(probe.getDate() - 1);
+        } else break;
+      }
+      return { weekCount, streak };
+    }
+
+    function buildGCalLink(ev) {
+      const d = ev.date.replace(/-/g, '');
+      const s = (ev.start || '09:00').replace(':', '') + '00';
+      const e = (ev.end || ev.start || '10:00').replace(':', '') + '00';
+      return `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: ev.title, dates: `${d}T${s}/${d}T${e}`, details: ev.desc || '' }).toString()}`;
+    }
+
+    function renderEventItem(ev) {
+      const cat = CATS[ev.category] || CATS.general;
+      const timeStr = ev.start ? (ev.end ? `${ev.start}–${ev.end}` : ev.start) : 'Egész nap';
+      return `<div class="list-item">
+        <div class="list-main">
+          <span class="pill-dot" style="background:${cat.color}"></span>
+          <span class="mono" style="font-size:11px;color:var(--text-dim);flex-shrink:0;">${escapeHtml(timeStr)}</span>
+          <span class="item-text">${escapeHtml(ev.title)}</span>
+          ${ev.source === 'gcal' ? '<span class="tag tag-gcal">GCal</span>' : ''}
+        </div>
+        <div class="row" style="gap:3px;flex-shrink:0;">
+          <a class="btn btn-sm" style="height:22px;padding:0 6px;font-size:10px;text-decoration:none;" href="${buildGCalLink(ev)}" target="_blank" rel="noopener" title="Google Naptárba +">GCal+</a>
+          <button class="del-btn" data-ev-edit="${ev.id}" title="Szerkesztés">✎</button>
+          <button class="del-btn" data-ev-del="${ev.id}" title="Törlés">×</button>
+        </div>
+      </div>`;
+    }
+
+    function renderOverview() {
+      const ds = selectedDate;
+      const dObj = parseLocalDate(ds);
+      const day = getDay(ds);
+      const s = state.settings;
+
+      // Hero Date
+      document.getElementById('hero-date-big').textContent = `${MONTHS_SHORT[dObj.getMonth()]} ${dObj.getDate()}`;
+      document.getElementById('hero-date-sub').textContent = `${dObj.getFullYear()} • ${DAYS_FULL[dObj.getDay()].toUpperCase()}`;
+      document.getElementById('hero-today-badge').style.display = ds === realTodayStr ? 'inline-block' : 'none';
+      document.getElementById('rings-date-tag').textContent = ds;
+
+      // Progress %
+      const studyPct = Math.min(100, Math.round((day.studyMins / s.studyMins) * 100));
+      const workoutPct = (day.workoutDone || (day.workoutMins > 0 && day.workoutType !== 'Pihenőnap')) ? 100 : 0;
+      const sleepPct = Math.min(100, Math.round((day.sleepMins / (s.sleepHours * 60)) * 100));
+      const kcalPct = Math.min(100, (day.kcal / s.kcal) * 100);
+      const waterPct = Math.min(100, (day.waterGlasses / s.waterGlasses) * 100);
+      const nutPct = Math.round((kcalPct + waterPct) / 2);
+      const totalPct = Math.round((studyPct + workoutPct + sleepPct + nutPct) / 4);
+
+      document.getElementById('ring-study').setAttribute('stroke-dashoffset', String(326.73 * (1 - studyPct / 100)));
+      document.getElementById('ring-workout').setAttribute('stroke-dashoffset', String(263.89 * (1 - workoutPct / 100)));
+      document.getElementById('ring-sleep').setAttribute('stroke-dashoffset', String(201.06 * (1 - sleepPct / 100)));
+      document.getElementById('ring-nutrition').setAttribute('stroke-dashoffset', String(138.23 * (1 - nutPct / 100)));
+      document.getElementById('ring-total-pct').textContent = `${totalPct}%`;
+      document.getElementById('leg-study').textContent = `${studyPct}%`;
+      document.getElementById('leg-workout').textContent = `${workoutPct}%`;
+      document.getElementById('leg-sleep').textContent = `${sleepPct}%`;
+      document.getElementById('leg-nutrition').textContent = `${nutPct}%`;
+
+      // Agenda
+      const dayEvs = state.events.filter(e => e.date === ds).sort((a,b) => (a.start || '').localeCompare(b.start || ''));
+      document.getElementById('hero-agenda-list').innerHTML = dayEvs.length
+        ? dayEvs.map(renderEventItem).join('')
+        : '<div class="mono" style="font-size:11.5px;color:var(--text-muted);padding:4px 0;">Nincs esemény ezen a napon.</div>';
+
+      // 1. Study
+      document.getElementById('study-meta').textContent = `${day.studyMins} / ${s.studyMins} perc`;
+      document.getElementById('study-bar').style.width = `${studyPct}%`;
+      renderPomodoro();
+      document.getElementById('study-task-list').innerHTML = day.tasks.map((t, i) => `
+        <div class="list-item">
+          <div class="list-main">
+            <button class="chk ${t.done ? 'done' : ''}" data-task-tog="${i}">${t.done ? '✓' : ''}</button>
+            <span class="item-text ${t.done ? 'done' : ''}">${escapeHtml(t.text)}</span>
+          </div>
+          <button class="del-btn" data-task-del="${i}">×</button>
+        </div>`).join('');
+
+      // Study 7-day SVG (cross-year accurate)
+      const stMax = Math.max(s.studyMins * 1.25, 60);
+      const stGoalY = 50 - Math.min(46, Math.round((s.studyMins / stMax) * 46));
+      let stSvg = `<line x1="4" y1="${stGoalY}" x2="276" y2="${stGoalY}" stroke="rgba(59,130,246,0.45)" stroke-dasharray="3 3" stroke-width="1"/>`;
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date(dObj); dt.setDate(dObj.getDate() - i);
+        const mins = state.days[fmtLocalDate(dt)]?.studyMins || 0;
+        const h = Math.min(46, Math.round((mins / stMax) * 46));
+        const x = (6 - i) * 40 + 10;
+        stSvg += `<rect x="${x}" y="${50 - Math.max(2, h)}" width="20" height="${Math.max(2, h)}" rx="3" fill="${mins > 0 ? 'var(--c-study)' : 'rgba(255,255,255,0.08)'}"><title>${fmtLocalDate(dt)}: ${mins} perc</title></rect>`;
+        stSvg += `<text x="${x + 10}" y="64" text-anchor="middle" fill="#6b7280" font-size="9" font-family="JetBrains Mono">${DAYS_SHORT[dt.getDay()]}</text>`;
+      }
+      document.getElementById('study-chart').innerHTML = stSvg;
+
+      // 2. Workout
+      const ws = calcWeeklyWorkoutsAndStreak(ds);
+      document.getElementById('workout-meta').textContent = `${ws.weekCount} / ${s.weeklyWorkouts} a héten · ${ws.streak} nap sorozat`;
+      document.getElementById('workout-types').innerHTML = WORKOUT_TYPES.map(t => `<button class="chip ${day.workoutType === t ? 'active' : ''}" data-wtype="${t}">${t}</button>`).join('');
+      const wMinsEl = document.getElementById('w-mins');
+      if (document.activeElement !== wMinsEl) wMinsEl.value = day.workoutMins;
+      const wNoteEl = document.getElementById('w-note');
+      if (document.activeElement !== wNoteEl) wNoteEl.value = day.workoutNote || '';
+      const doneBtn = document.getElementById('w-done-toggle');
+      doneBtn.className = day.workoutDone ? 'btn btn-sm btn-accent' : 'btn btn-sm';
+      doneBtn.textContent = day.workoutDone ? 'Teljesítve ✓' : 'Teljesítve';
+
+      // 3. Sleep
+      document.getElementById('sleep-meta').textContent = `${fmtHM(day.sleepMins)} / ${fmtHM(s.sleepHours * 60)}`;
+      document.getElementById('sleep-big').textContent = fmtHM(day.sleepMins);
+      document.getElementById('sleep-goal-lbl').textContent = `Cél: ${fmtHM(s.sleepHours * 60)}`;
+      document.getElementById('sleep-arc').setAttribute('stroke-dashoffset', String(201.06 * (1 - sleepPct / 100)));
+      document.getElementById('sleep-bed').value = day.bedtime || '';
+      document.getElementById('sleep-wake').value = day.wakeup || '';
+      document.getElementById('sleep-qual').innerHTML = [1,2,3,4,5].map(n => `<button class="rate-btn ${day.sleepQuality === n ? 'active' : ''}" data-sq="${n}">${n}</button>`).join('');
+
+      const slGoalY = 52 - Math.min(48, Math.round((s.sleepHours / 10) * 48));
+      let slSvg = `<line x1="4" y1="${slGoalY}" x2="276" y2="${slGoalY}" stroke="rgba(168,85,247,0.45)" stroke-dasharray="3 3" stroke-width="1"/>`;
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date(dObj); dt.setDate(dObj.getDate() - i);
+        const hrs = (state.days[fmtLocalDate(dt)]?.sleepMins || 0) / 60;
+        const h = Math.min(48, Math.round((hrs / 10) * 48));
+        const x = (6 - i) * 40 + 10;
+        slSvg += `<rect x="${x}" y="${52 - Math.max(2, h)}" width="20" height="${Math.max(2, h)}" rx="3" fill="${hrs > 0 ? 'var(--c-sleep)' : 'rgba(255,255,255,0.08)'}"><title>${fmtLocalDate(dt)}: ${hrs.toFixed(1)} óra</title></rect>`;
+        slSvg += `<text x="${x + 10}" y="66" text-anchor="middle" fill="#6b7280" font-size="9" font-family="JetBrains Mono">${DAYS_SHORT[dt.getDay()]}</text>`;
+      }
+      document.getElementById('sleep-chart').innerHTML = slSvg;
+
+      // 4. Nutrition & Water
+      document.getElementById('nut-meta').textContent = `${day.kcal} kcal · ${day.protein}g F · ${day.waterGlasses}/${s.waterGlasses} pohár`;
+      document.getElementById('meal-checks').innerHTML = MEALS.map((m, i) => `<button class="chip ${day.mealChecks[i] ? 'active' : ''}" data-mchk="${i}">${m}</button>`).join('');
+      document.getElementById('m-kcal').textContent = `${day.kcal} / ${s.kcal}`;
+      document.getElementById('m-prot').textContent = `${day.protein} / ${s.protein}g`;
+      document.getElementById('b-kcal').style.width = `${Math.min(100, Math.round(kcalPct))}%`;
+      document.getElementById('b-prot').style.width = `${Math.min(100, Math.round((day.protein / s.protein) * 100))}%`;
+      const inK = document.getElementById('in-kcal'); if (document.activeElement !== inK) inK.value = day.kcal || '';
+      const inP = document.getElementById('in-prot'); if (document.activeElement !== inP) inP.value = day.protein || '';
+
+      document.getElementById('water-meta').textContent = `${day.waterGlasses} / ${s.waterGlasses} pohár`;
+      let segs = '';
+      for (let i = 0; i < s.waterGlasses; i++) segs += `<div class="w-seg ${i < day.waterGlasses ? 'filled' : ''}"></div>`;
+      document.getElementById('water-glasses').innerHTML = segs;
+    }
+
+    function renderCalendar() {
+      document.getElementById('cal-month-title').textContent = `${MONTHS_FULL[calMonth]} ${calYear}`;
+      const first = new Date(calYear, calMonth, 1);
+      const offset = (first.getDay() + 6) % 7;
+      const daysCount = new Date(calYear, calMonth + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < offset; i++) html += `<div class="cal-cell empty"></div>`;
+      for (let d = 1; d <= daysCount; d++) {
+        const ds = `${calYear}-${String(calMonth + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const evs = state.events.filter(e => e.date === ds).sort((a,b) => (a.start || '').localeCompare(b.start || ''));
+        const isToday = ds === realTodayStr;
+        html += `<div class="cal-cell ${selectedDate === ds ? 'selected' : ''} ${isToday ? 'is-today' : ''}" data-cal-day="${ds}">
+          <div class="cal-day-head">
+            <span class="cal-day-num">${d}</span>
+            ${isToday ? '<span class="tag tag-today" style="font-size:9px;padding:0 4px;">MA</span>' : ''}
+          </div>
+          ${evs.slice(0, 2).map(e => `<div class="cal-ev-pill" style="border-left-color:${(CATS[e.category]||CATS.general).color}">${escapeHtml(e.title)}</div>`).join('')}
+          ${evs.length > 2 ? `<div class="mono" style="font-size:9.5px;color:var(--text-muted);">+${evs.length - 2}</div>` : ''}
+        </div>`;
+      }
+      document.getElementById('cal-grid').innerHTML = html;
+
+      document.getElementById('cal-side-title').textContent = selectedDate;
+      const sideEvs = state.events.filter(e => e.date === selectedDate).sort((a,b) => (a.start || '').localeCompare(b.start || ''));
+      document.getElementById('cal-side-list').innerHTML = sideEvs.length
+        ? sideEvs.map(renderEventItem).join('')
+        : '<div class="mono" style="font-size:12px;color:var(--text-muted);">Nincs esemény ezen a napon.</div>';
+    }
+
+    function renderGoals() {
+      let totalMs = 0, doneMs = 0;
+      state.goals.forEach(g => { totalMs += g.milestones.length; doneMs += g.milestones.filter(m => m.done).length; });
+      const totalPct = totalMs ? Math.round((doneMs / totalMs) * 100) : 0;
+      document.getElementById('goals-total-meta').textContent = `${totalPct}% teljesítve · ${state.goals.length} cél`;
+      document.getElementById('goals-total-bar').style.width = `${totalPct}%`;
+
+      const quarters = ['Q1','Q2','Q3','Q4'];
+      document.getElementById('goals-quarters').innerHTML = quarters.map(q => {
+        const list = state.goals.filter(g => g.quarter === q);
+        return `<div class="quarter-col col-3">
+          <div class="card-head">
+            <h3 class="display" style="margin:0;font-size:22px;font-weight:700;">${q}</h3>
+            <span class="tag">${list.length}</span>
+          </div>
+          ${list.length ? list.map(g => {
+            const cat = CATS[g.category] || CATS.study;
+            const dCnt = g.milestones.filter(m => m.done).length;
+            const pct = g.milestones.length ? Math.round((dCnt / g.milestones.length) * 100) : 0;
+            return `<div class="goal-item-card">
+              <div class="row-between">
+                <div class="card-title-wrap"><span class="pill-dot" style="background:${cat.color}"></span><strong style="font-size:13px;">${escapeHtml(g.title)}</strong></div>
+                <div class="row" style="gap:4px;"><span class="mono" style="font-size:11px;">${pct}%</span><button class="del-btn" data-goal-del="${g.id}">×</button></div>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${cat.color}"></div></div>
+              <div class="list" style="max-height:150px;">
+                ${g.milestones.map((m, idx) => `<div class="list-item" style="padding:5px 7px;">
+                  <div class="list-main">
+                    <button class="chk ${m.done ? 'done' : ''}" data-ms-tog="${g.id}:${idx}">${m.done ? '✓' : ''}</button>
+                    <span class="item-text ${m.done ? 'done' : ''}" style="font-size:12px;">${escapeHtml(m.text)}</span>
+                  </div>
+                  <button class="del-btn" data-ms-del="${g.id}:${idx}">×</button>
+                </div>`).join('')}
+              </div>
+              <div class="row" style="gap:5px;">
+                <input type="text" class="input" style="height:28px;font-size:12px;" data-ms-input="${g.id}" placeholder="Mérföldkő..." />
+                <button class="btn btn-sm" data-ms-add="${g.id}">+</button>
+              </div>
+            </div>`;
+          }).join('') : '<div class="mono" style="font-size:11.5px;color:var(--text-muted);padding:8px 0;">Üres</div>'}
+        </div>`;
+      }).join('');
+    }
+
+    function renderSettings() {
+      const s = state.settings;
+      document.getElementById('s-study').value = s.studyMins;
+      document.getElementById('s-workout').value = s.weeklyWorkouts;
+      document.getElementById('s-sleep').value = s.sleepHours;
+      document.getElementById('s-kcal').value = s.kcal;
+      document.getElementById('s-prot').value = s.protein;
+      document.getElementById('s-water').value = s.waterGlasses;
+
+      document.getElementById('gcal-client-id').value = state.gcal.clientId || '';
+      document.getElementById('gcal-auto-sync').checked = Boolean(state.gcal.autoSync);
+      document.getElementById('origin-display').value = window.location.origin === 'null' ? 'file:// (OAuth-hoz https:// szükséges)' : window.location.origin;
+      document.getElementById('file-proto-warn').style.display = window.location.protocol === 'file:' ? 'block' : 'none';
+
+      document.getElementById('theme-swatches').innerHTML = THEMES.map(t => `
+        <button class="swatch-btn ${state.theme === t.id ? 'active' : ''}" data-theme="${t.id}">
+          <span class="pill-dot" style="background:${t.hex}"></span><span>${t.name}</span>
+        </button>`).join('');
+      updateGcalUi();
+    }
+
+    // =========================================================
+    // 8. ICS IMPORT & EXPORT
+    // =========================================================
+    function importIcs(raw) {
+      const unfolded = raw.replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '');
+      const blocks = unfolded.split('BEGIN:VEVENT').slice(1);
+      let count = 0;
+      blocks.forEach(b => {
+        const sum = b.match(/SUMMARY[^:]*:([^\r\n]+)/);
+        const st = b.match(/DTSTART[^:]*:(\d{8})(?:T(\d{4}))?/);
+        const en = b.match(/DTEND[^:]*:(\d{8})(?:T(\d{4}))?/);
+        if (!sum || !st) return;
+        const date = `${st[1].slice(0,4)}-${st[1].slice(4,6)}-${st[1].slice(6,8)}`;
+        const title = sum[1].replace(/\\,/g, ',').replace(/\\;/g, ';').trim();
+        const start = st[2] ? `${st[2].slice(0,2)}:${st[2].slice(2,4)}` : '';
+        const end = en && en[2] ? `${en[2].slice(0,2)}:${en[2].slice(2,4)}` : '';
+        if (!state.events.some(e => e.date === date && e.title === title && e.start === start)) {
+          state.events.push({ id: 'ics_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), title, date, start, end, category: inferCategory(title), desc: '', source: 'local' });
+          count++;
+        }
+      });
+      persist(); renderAll();
+      toast(`${count} esemény importálva.`);
+    }
+
+    function exportIcs() {
+      let out = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//PLANNER 27 LIVE//HU\r\n';
+      state.events.forEach(ev => {
+        const d = ev.date.replace(/-/g, '');
+        const s = (ev.start || '09:00').replace(':', '') + '00';
+        const e = (ev.end || ev.start || '10:00').replace(':', '') + '00';
+        out += `BEGIN:VEVENT\r\nUID:${ev.id}@planner27\r\nDTSTART:${d}T${s}\r\nDTEND:${d}T${e}\r\nSUMMARY:${ev.title}\r\nEND:VEVENT\r\n`;
+      });
+      out += 'END:VCALENDAR\r\n';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([out], { type: 'text/calendar;charset=utf-8' }));
+      a.download = 'planner-27-events.ics';
+      a.click();
+    }
+
+    // =========================================================
+    // 9. INTERACTIONS & EVENTS
+    // =========================================================
+    function jumpToRealToday() {
+      realTodayStr = getRealTodayStr();
+      selectedDate = realTodayStr;
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      renderAll();
+    }
+
+    function shiftDay(delta) {
+      const d = parseLocalDate(selectedDate);
+      d.setDate(d.getDate() + delta);
+      selectedDate = fmtLocalDate(d);
+      calYear = d.getFullYear();
+      calMonth = d.getMonth();
+      renderAll();
+    }
+
+    function openEventModal(ev = null) {
+      document.getElementById('ev-modal-title').textContent = ev ? 'Esemény szerkesztése' : 'Új esemény';
+      document.getElementById('ev-edit-id').value = ev ? ev.id : '';
+      document.getElementById('ev-title').value = ev ? ev.title : '';
+      document.getElementById('ev-date').value = ev ? ev.date : selectedDate;
+      document.getElementById('ev-cat').value = ev ? ev.category : 'study';
+      document.getElementById('ev-start').value = ev ? (ev.start || '') : '09:00';
+      document.getElementById('ev-end').value = ev ? (ev.end || '') : '10:00';
+      document.getElementById('ev-desc').value = ev ? (ev.desc || '') : '';
+      document.getElementById('ev-modal').classList.add('open');
+      setTimeout(() => document.getElementById('ev-title').focus(), 40);
+    }
+
+    // Navigation & Date
+    document.querySelectorAll('.nav-btn, .mob-btn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+    document.getElementById('hero-prev').addEventListener('click', () => shiftDay(-1));
+    document.getElementById('hero-next').addEventListener('click', () => shiftDay(1));
+    document.getElementById('hero-today').addEventListener('click', jumpToRealToday);
+    document.getElementById('cal-today').addEventListener('click', jumpToRealToday);
+
+    // Study & Pomodoro
+    document.querySelectorAll('[data-pomo-mode]').forEach(b => b.addEventListener('click', () => setPomoMode(Number(b.dataset.pomoMode))));
+    document.getElementById('pomo-toggle').addEventListener('click', togglePomo);
+    document.getElementById('pomo-reset').addEventListener('click', () => setPomoMode(pomoMode));
+    document.querySelectorAll('[data-study-adj]').forEach(b => b.addEventListener('click', () => {
+      const d = getDay(selectedDate);
+      d.studyMins = Math.max(0, d.studyMins + Number(b.dataset.studyAdj));
+      persist(); renderOverview();
+    }));
+    const addTask = () => {
+      const txt = document.getElementById('study-task-text').value.trim();
+      if (!txt) return;
+      getDay(selectedDate).tasks.push({ text: txt, done: false });
+      document.getElementById('study-task-text').value = '';
+      persist(); renderOverview();
+    };
+    document.getElementById('study-task-add').addEventListener('click', addTask);
+    document.getElementById('study-task-text').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+    document.getElementById('study-task-list').addEventListener('click', e => {
+      const tog = e.target.closest('[data-task-tog]');
+      const del = e.target.closest('[data-task-del]');
+      const d = getDay(selectedDate);
+      if (tog) { d.tasks[Number(tog.dataset.taskTog)].done = !d.tasks[Number(tog.dataset.taskTog)].done; persist(); renderOverview(); }
+      if (del) { d.tasks.splice(Number(del.dataset.taskDel), 1); persist(); renderOverview(); }
+    });
+
+    // Workout
+    document.getElementById('workout-types').addEventListener('click', e => {
+      const b = e.target.closest('[data-wtype]'); if (!b) return;
+      const d = getDay(selectedDate);
+      d.workoutType = d.workoutType === b.dataset.wtype ? '' : b.dataset.wtype;
+      persist(); renderOverview();
+    });
+    document.getElementById('w-sub15').addEventListener('click', () => { const d = getDay(selectedDate); d.workoutMins = Math.max(0, d.workoutMins - 15); persist(); renderOverview(); });
+    document.getElementById('w-add15').addEventListener('click', () => { const d = getDay(selectedDate); d.workoutMins += 15; persist(); renderOverview(); });
+    document.getElementById('w-mins').addEventListener('input', e => { getDay(selectedDate).workoutMins = Math.max(0, parseInt(e.target.value || '0', 10)); persist(); renderOverview(); });
+    document.getElementById('w-note').addEventListener('input', e => { getDay(selectedDate).workoutNote = e.target.value; persist(); });
+    document.getElementById('w-done-toggle').addEventListener('click', () => { const d = getDay(selectedDate); d.workoutDone = !d.workoutDone; persist(); renderOverview(); });
+
+    // Sleep
+    const updateSleepTimes = () => {
+      const d = getDay(selectedDate);
+      d.bedtime = document.getElementById('sleep-bed').value;
+      d.wakeup = document.getElementById('sleep-wake').value;
+      if (d.bedtime && d.wakeup) {
+        const [bh, bm] = d.bedtime.split(':').map(Number);
+        const [wh, wm] = d.wakeup.split(':').map(Number);
+        let diff = (wh * 60 + wm) - (bh * 60 + bm);
+        if (diff <= 0) diff += 24 * 60;
+        d.sleepMins = diff;
+      }
+      persist(); renderOverview();
+    };
+    document.getElementById('sleep-bed').addEventListener('change', updateSleepTimes);
+    document.getElementById('sleep-wake').addEventListener('change', updateSleepTimes);
+    document.getElementById('sleep-sub15').addEventListener('click', () => { const d = getDay(selectedDate); d.sleepMins = Math.max(0, d.sleepMins - 15); persist(); renderOverview(); });
+    document.getElementById('sleep-add15').addEventListener('click', () => { const d = getDay(selectedDate); d.sleepMins = Math.min(1440, d.sleepMins + 15); persist(); renderOverview(); });
+    document.getElementById('sleep-qual').addEventListener('click', e => {
+      const b = e.target.closest('[data-sq]'); if (!b) return;
+      const d = getDay(selectedDate); const n = Number(b.dataset.sq);
+      d.sleepQuality = d.sleepQuality === n ? 0 : n;
+      persist(); renderOverview();
+    });
+
+    // Nutrition & Water
+    document.getElementById('meal-checks').addEventListener('click', e => {
+      const b = e.target.closest('[data-mchk]'); if (!b) return;
+      const d = getDay(selectedDate);
+      d.mealChecks[Number(b.dataset.mchk)] = !d.mealChecks[Number(b.dataset.mchk)];
+      persist(); renderOverview();
+    });
+    document.getElementById('in-kcal').addEventListener('input', e => { getDay(selectedDate).kcal = Math.max(0, parseInt(e.target.value || '0', 10)); persist(); renderOverview(); });
+    document.getElementById('in-prot').addEventListener('input', e => { getDay(selectedDate).protein = Math.max(0, parseInt(e.target.value || '0', 10)); persist(); renderOverview(); });
+    document.querySelectorAll('[data-kcal-add]').forEach(b => b.addEventListener('click', () => { getDay(selectedDate).kcal += Number(b.dataset.kcalAdd); persist(); renderOverview(); }));
+    document.querySelectorAll('[data-prot-add]').forEach(b => b.addEventListener('click', () => { getDay(selectedDate).protein += Number(b.dataset.protAdd); persist(); renderOverview(); }));
+    document.getElementById('btn-nut-reset').addEventListener('click', () => { const d = getDay(selectedDate); d.kcal = 0; d.protein = 0; persist(); renderOverview(); });
+    document.getElementById('water-sub').addEventListener('click', () => { const d = getDay(selectedDate); d.waterGlasses = Math.max(0, d.waterGlasses - 1); persist(); renderOverview(); });
+    document.getElementById('water-add').addEventListener('click', () => { const d = getDay(selectedDate); d.waterGlasses = Math.min(20, d.waterGlasses + 1); persist(); renderOverview(); });
+
+    // Events & Calendar
+    ['hero-add-ev','cal-new-ev','cal-side-add'].forEach(id => document.getElementById(id).addEventListener('click', () => openEventModal()));
+    document.getElementById('ev-save').addEventListener('click', async () => {
+      const title = document.getElementById('ev-title').value.trim();
+      const date = document.getElementById('ev-date').value;
+      if (!title || !date) { toast('Adj meg címet és dátumot.'); return; }
+      const editId = document.getElementById('ev-edit-id').value;
+      const evData = { title, date, category: document.getElementById('ev-cat').value, start: document.getElementById('ev-start').value, end: document.getElementById('ev-end').value, desc: document.getElementById('ev-desc').value.trim() };
+      if (editId) {
+        const ex = state.events.find(e => e.id === editId);
+        if (ex) { Object.assign(ex, evData); await pushEventToGoogle(ex, true); }
+      } else {
+        const nEv = { id: 'ev_' + Date.now(), ...evData, source: 'local' };
+        state.events.push(nEv);
+        await pushEventToGoogle(nEv, false);
+      }
+      document.getElementById('ev-modal').classList.remove('open');
+      persist(); renderAll();
+    });
+
+    document.body.addEventListener('click', async e => {
+      const closeBtn = e.target.closest('[data-close-modal]');
+      if (closeBtn) { document.getElementById(closeBtn.dataset.closeModal).classList.remove('open'); return; }
+      const editBtn = e.target.closest('[data-ev-edit]');
+      if (editBtn) { const ev = state.events.find(x => x.id === editBtn.dataset.evEdit); if (ev) openEventModal(ev); }
+      const delBtn = e.target.closest('[data-ev-del]');
+      if (delBtn) {
+        const idx = state.events.findIndex(x => x.id === delBtn.dataset.evDel);
+        if (idx !== -1) { const [rem] = state.events.splice(idx, 1); await deleteEventFromGoogle(rem); persist(); renderAll(); }
+      }
+    });
+
+    document.getElementById('cal-prev').addEventListener('click', () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); });
+    document.getElementById('cal-next').addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); });
+    document.getElementById('cal-jump-day').addEventListener('click', () => setView('overview'));
+    document.getElementById('cal-grid').addEventListener('click', e => {
+      const cell = e.target.closest('[data-cal-day]'); if (!cell) return;
+      selectedDate = cell.dataset.calDay;
+      renderCalendar();
+    });
+
+    // Goals
+    document.getElementById('btn-new-goal').addEventListener('click', () => {
+      document.getElementById('g-title').value = '';
+      document.getElementById('goal-modal').classList.add('open');
+      setTimeout(() => document.getElementById('g-title').focus(), 40);
+    });
+    document.getElementById('g-save').addEventListener('click', () => {
+      const title = document.getElementById('g-title').value.trim(); if (!title) return;
+      state.goals.push({ id: 'goal_' + Date.now(), title, category: document.getElementById('g-cat').value, quarter: document.getElementById('g-quarter').value, milestones: [] });
+      document.getElementById('goal-modal').classList.remove('open');
+      persist(); renderGoals();
+    });
+    document.getElementById('goals-quarters').addEventListener('click', e => {
+      const delG = e.target.closest('[data-goal-del]');
+      const addMs = e.target.closest('[data-ms-add]');
+      const togMs = e.target.closest('[data-ms-tog]');
+      const delMs = e.target.closest('[data-ms-del]');
+      if (delG) { state.goals = state.goals.filter(g => g.id !== delG.dataset.goalDel); persist(); renderGoals(); }
+      if (addMs) {
+        const gid = addMs.dataset.msAdd;
+        const inp = document.querySelector(`[data-ms-input="${gid}"]`);
+        const txt = inp.value.trim(); if (!txt) return;
+        const g = state.goals.find(x => x.id === gid);
+        if (g) { g.milestones.push({ text: txt, done: false }); persist(); renderGoals(); }
+      }
+      if (togMs) {
+        const [gid, idx] = togMs.dataset.msTog.split(':');
+        const g = state.goals.find(x => x.id === gid);
+        if (g?.milestones[idx]) { g.milestones[idx].done = !g.milestones[idx].done; persist(); renderGoals(); }
+      }
+      if (delMs) {
+        const [gid, idx] = delMs.dataset.msDel.split(':');
+        const g = state.goals.find(x => x.id === gid);
+        if (g) { g.milestones.splice(Number(idx), 1); persist(); renderGoals(); }
+      }
+    });
+
+    // Settings, ICS & Google
+    const bindNum = (id, key, isFloat = false) => {
+      document.getElementById(id).addEventListener('input', e => {
+        const v = isFloat ? parseFloat(e.target.value) : parseInt(e.target.value, 10);
+        if (!isNaN(v) && v > 0) { state.settings[key] = v; persist(); }
+      });
+    };
+    bindNum('s-study', 'studyMins'); bindNum('s-workout', 'weeklyWorkouts'); bindNum('s-sleep', 'sleepHours', true);
+    bindNum('s-kcal', 'kcal'); bindNum('s-prot', 'protein'); bindNum('s-water', 'waterGlasses');
+
+    document.getElementById('gcal-client-id').addEventListener('input', e => { state.gcal.clientId = e.target.value.trim(); persist(); });
+    document.getElementById('gcal-auto-sync').addEventListener('change', e => { state.gcal.autoSync = e.target.checked; persist(); setupAutoSync(); });
+    document.getElementById('btn-gcal-connect').addEventListener('click', connectGoogle);
+    document.getElementById('btn-gcal-disconnect').addEventListener('click', disconnectGoogle);
+    ['btn-gcal-sync-now','side-gcal-sync'].forEach(id => document.getElementById(id).addEventListener('click', () => {
+      if (gcalToken && Date.now() < gcalTokenExp) syncFromGoogle(); else connectGoogle();
+    }));
+    document.getElementById('gcal-calendars-list').addEventListener('change', e => {
+      if (!e.target.matches('[data-gcal-id]')) return;
+      const checked = Array.from(document.querySelectorAll('[data-gcal-id]:checked')).map(el => el.dataset.gcalId);
+      state.gcal.selectedCalendars = checked.length ? checked : ['primary'];
+      persist();
+    });
+    document.getElementById('btn-copy-origin').addEventListener('click', () => {
+      const inp = document.getElementById('origin-display'); inp.select(); document.execCommand('copy'); toast('Origin URL másolva.');
+    });
+
+    const dz = document.getElementById('ics-dropzone');
+    dz.addEventListener('click', () => document.getElementById('ics-file').click());
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault(); dz.classList.remove('over');
+      const f = e.dataTransfer.files[0];
+      if (f) { const r = new FileReader(); r.onload = ev => importIcs(ev.target.result); r.readAsText(f); }
+    });
+    document.getElementById('ics-file').addEventListener('change', e => {
+      const f = e.target.files[0];
+      if (f) { const r = new FileReader(); r.onload = ev => importIcs(ev.target.result); r.readAsText(f); e.target.value = ''; }
+    });
+    document.getElementById('btn-ics-export').addEventListener('click', exportIcs);
+
+    document.getElementById('theme-swatches').addEventListener('click', e => {
+      const b = e.target.closest('[data-theme]'); if (!b) return;
+      applyTheme(b.dataset.theme); persist(); renderSettings();
+    });
+
+    document.getElementById('btn-json-export').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = 'planner-27-live-backup.json'; a.click();
+    });
+    document.getElementById('btn-json-import').addEventListener('click', () => document.getElementById('json-file').click());
+    document.getElementById('json-file').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try { mergeState(JSON.parse(ev.target.result)); applyTheme(state.theme); persist(); renderAll(); toast('Adatok visszaállítva.'); }
+        catch { toast('Érvénytelen JSON fájl.'); }
+      };
+      r.readAsText(f); e.target.value = '';
+    });
+
+    document.getElementById('btn-reset-open').addEventListener('click', () => {
+      document.getElementById('reset-confirm-input').value = '';
+      document.getElementById('reset-modal').classList.add('open');
+    });
+    document.getElementById('btn-reset-exec').addEventListener('click', () => {
+      if (document.getElementById('reset-confirm-input').value.trim().toUpperCase() !== 'TÖRLÉS') { toast('Írd be: TÖRLÉS'); return; }
+      state = createEmptyState(); applyTheme(state.theme); persist();
+      document.getElementById('reset-modal').classList.remove('open');
+      renderAll(); toast('Minden adat törölve.');
+    });
+
+    // Keyboard Shortcuts (1-4, T, N, Esc)
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open')); return; }
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === '1') setView('overview');
+      if (e.key === '2') setView('calendar');
+      if (e.key === '3') setView('goals');
+      if (e.key === '4') setView('settings');
+      if (e.key.toLowerCase() === 't') { e.preventDefault(); jumpToRealToday(); }
+      if (e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        if (currentView === 'goals') document.getElementById('btn-new-goal').click();
+        else openEventModal();
+      }
+    });
+
+    // =========================================================
+    // 10. INIT
+    // =========================================================
+    loadLocal();
+    applyTheme(state.theme);
+    tickClock();
+    setInterval(tickClock, 1000);
+    renderAll();
+    initCloud();
+  </script>
+</body>
+</html>
